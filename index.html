@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nothingness Chaos</title>
+<style>
+body { margin:0; font-family: Arial, sans-serif; background:#111; color:#eee; overflow-x:hidden; }
+
+/* Top banner */
+#banner {
+  background: #222; 
+  color:#fff; 
+  padding:15px; 
+  display:flex; 
+  justify-content: space-between; 
+  align-items:center;
+  font-size:16px;
+  width: 100%;
+  box-sizing: border-box;
+  position: relative; /* banner pushes content down */
+  z-index: 10002;
+}
+
+/* Clear button below banner */
+#clearBtn {
+  display: none;
+  margin: 10px 10px 0 0;
+  float: right;
+  padding: 10px 15px;
+  font-size: 16px;
+  background: red;
+  color: white;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+}
+
+/* Modal for 100 ads */
+.modal, #cookieBar { position: fixed; z-index:10000; left:0; right:0; top:0; bottom:0; display:flex; justify-content:center; align-items:center; background: rgba(0,0,0,0.85); flex-direction: column; }
+.modal { display:flex; }
+.modal button, #cookieBar button { padding:10px 20px; margin:5px; font-size:16px; cursor:pointer; border:none; border-radius:5px; }
+
+/* Cookie bar */
+#cookieBar { bottom:0; top:auto; flex-direction: row; justify-content: space-between; padding:10px; background: rgba(50,50,50,0.9); display:none; }
+
+/* Fake ads */
+.fakeAd { position:fixed; color:#fff; background:rgba(255,0,0,0.6); padding:2px 5px; z-index:9999; white-space:nowrap; pointer-events:none; }
+
+/* Canvas for image rain */
+canvas { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:9998; }
+
+/* Creepy face background */
+#cookieFace { position:fixed; top:0; left:0; width:100%; height:100%; object-fit:cover; opacity:0; z-index:9997; pointer-events:none; }
+
+/* Article */
+.article { max-width:800px; margin:20px auto; line-height:1.6; font-size:18px; }
+</style>
+</head>
+<body>
+
+<!-- Top banner -->
+<div id="banner">
+  <span>TAP HERE TO REMOVE YOUR DIGITAL FOOTPRINT! totally not an indian dude</span>
+  <small>(by being on our website you're letting us spy on you)</small>
+</div>
+
+<!-- Clear button below banner -->
+<button id="clearBtn">Clear</button>
+
+<!-- Modal for 100 ads -->
+<div class="modal" id="adsModal">
+  <h1>Accept 100 ads... or die..</h1>
+  <div>
+    <button id="acceptBtn">Accept</button>
+    <button id="declineBtn">Decline</button>
+  </div>
+</div>
+
+<!-- Cookie bar -->
+<div id="cookieBar">
+  <span>Do you accept all cookies? 🍪</span>
+  <button id="acceptCookiesBtn">Accept</button>
+</div>
+
+<!-- Canvas for image rain -->
+<canvas id="canvas"></canvas>
+
+<!-- Creepy face background -->
+<img id="cookieFace" src="https://i.imgur.com/8I3n9fV.png">
+
+<!-- Long article -->
+<div class="article">
+<h2>Definition of "Nothing"</h2>
+<p>Nothing is often defined as the absence of anything; a void, a state where existence is null. Philosophers and scientists alike ponder the meaning of nothing, from the cosmic emptiness between stars to the fleeting absence in human thought.</p>
+<p>Have you ever realized that even the concept of nothing requires imagination? For something to be "nothing", it must contrast with "something". Therefore, nothing is always relative, never absolute. It is a paradox that fills the mind with questions but no answers.</p>
+<p>From physics, the vacuum is technically not nothing. Quantum fields exist, energy fluctuations occur, and space itself is something. Even if we remove all matter, the universe hums with the possibility of being. Thus, "nothing" is more of a philosophical and abstract idea than a tangible reality.</p>
+<p>In human perception, nothing can also reflect boredom, emptiness, or absence. Emotionally, people feel nothing when desensitized, yet internally, thoughts and neurons fire ceaselessly. The experience of nothingness is therefore always accompanied by something hidden beneath consciousness.</p>
+<p>Ultimately, nothing is a concept that challenges understanding. It is a blank canvas that is never truly blank, a void that paradoxically teems with potential. Even this article about nothing is something, proving that the pursuit of nothing may be an eternal journey.</p>
+</div>
+
+<script>
+const modal = document.getElementById('adsModal');
+const acceptBtn = document.getElementById('acceptBtn');
+const declineBtn = document.getElementById('declineBtn');
+const cookieBar = document.getElementById('cookieBar');
+const acceptCookiesBtn = document.getElementById('acceptCookiesBtn');
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const cookieFace = document.getElementById('cookieFace');
+const clearBtn = document.getElementById('clearBtn');
+let ads = [];
+let animationId;
+let imageRain = [];
+
+const adTexts = [
+  "Denice is 12kms away!", "Hey baby!", "You won an iPhone 17 Pro Max!", "Click here now!", "Best scam ever!", "Free crypto giveaway!", "Hot singles near you!", "Claim your prize!", "Unlimited coins!", "Watch this now!"
+];
+
+// --- Modal buttons ---
+acceptBtn.addEventListener('click', ()=>{
+  modal.style.display='none';
+  triggerAdsChaos();
+  setTimeout(()=>cookieBar.style.display='flex',1000); // Always show cookie bar after 100 ads
+});
+
+declineBtn.addEventListener('click', ()=>{
+  modal.style.display='none';
+  cookieBar.style.display='flex';
+});
+
+acceptCookiesBtn.addEventListener('click', ()=>{
+  cookieBar.style.display='none';
+  triggerImageRain();
+});
+
+// --- Clear button ---
+clearBtn.addEventListener('click', ()=>{
+  cancelAnimationFrame(animationId);
+  // Remove ads
+  ads.forEach(a=>a.remove());
+  ads=[];
+  // Clear canvas and stop image rain
+  imageRain = [];
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  cookieFace.style.opacity='0';
+  clearBtn.style.display='none';
+});
+
+// --- Chaos ads ---
+function triggerAdsChaos(){
+  clearBtn.style.display='block';
+  ads.forEach(a=>a.remove());
+  ads=[];
+  for(let i=0;i<100;i++){
+    const ad = document.createElement('div');
+    ad.classList.add('fakeAd');
+    ad.textContent = adTexts[Math.floor(Math.random()*adTexts.length)];
+    ad.style.fontSize = 12 + Math.random()*20 + 'px';
+    ad.style.top = Math.random()*window.innerHeight + 'px';
+    ad.style.left = Math.random()*window.innerWidth + 'px';
+    ad.style.transform = `rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(ad);
+    ads.push(ad);
+  }
+  animateAds();
+}
+
+function animateAds(){
+  ads.forEach(ad=>{
+    let x = parseFloat(ad.style.left);
+    let y = parseFloat(ad.style.top);
+    x += Math.random()*10-5;
+    y += Math.random()*10-5;
+    if(x>window.innerWidth) x=0;
+    if(x<0) x=window.innerWidth;
+    if(y>window.innerHeight) y=0;
+    if(y<0) y=window.innerHeight;
+    ad.style.left = x+'px';
+    ad.style.top = y+'px';
+  });
+  animationId = requestAnimationFrame(animateAds);
+}
+
+// --- Infinite image rain ---
+function triggerImageRain(){
+  clearBtn.style.display='block';
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const img = new Image();
+  img.src = 'https://i.imgur.com/8I3n9fV.png'; // creepy face for rain
+  cookieFace.style.opacity='1';
+  imageRain = [];
+  for(let i=0;i<200;i++){
+    imageRain.push({
+      x: Math.random()*canvas.width,
+      y: Math.random()*canvas.height,
+      speed: 5 + Math.random()*10,
+      size: 20 + Math.random()*50
+    });
+  }
+
+  function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    imageRain.forEach(r=>{
+      ctx.drawImage(img,r.x,r.y,r.size,r.size);
+      r.y += r.speed;
+      if(r.y>canvas.height) r.y = -50;
+    });
+    animationId = requestAnimationFrame(animate);
+  }
+  animate();
+}
+</script>
+</body>
+</html>
